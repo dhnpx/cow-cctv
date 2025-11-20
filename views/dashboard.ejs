@@ -1,0 +1,32 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="py-8">
+    <h1 class="text-2xl font-bold text-gray-900">CCTV Feeds</h1>
+    <p class="mt-1 text-sm text-gray-600">View and monitor your cattle in real-time</p>
+    
+    <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <% feeds.forEach(function(feed) { %>
+        <div class="bg-white overflow-hidden shadow rounded-lg flex flex-col h-full">
+          <div class="px-4 pt-4 pb-2">
+            <h3 class="text-lg font-medium text-gray-900"><%= feed.name %></h3>
+            <p class="text-sm text-gray-500"><%= feed.location %></p>
+          </div>
+          <div class="flex-grow p-4 pt-0">
+            <div class="bg-gray-100 rounded-md overflow-hidden h-48 flex items-center justify-center">
+              <img 
+                src="<%= feed.url %>" 
+                alt="<%= feed.name %> feed"
+                class="max-h-full max-w-full object-contain"
+                loading="lazy"
+              >
+            </div>
+          </div>
+          <div class="px-4 py-3 bg-gray-50 text-right">
+            <a href="/feeds/view/<%= feed.id %>" class="inline-flex items-center text-green-600 hover:text-green-500 text-sm font-medium">
+              View full screen <span class="ml-1">→</span>
+            </a>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+</div>

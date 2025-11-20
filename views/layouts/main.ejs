@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cow CCTV - <%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+  <% if (typeof user != 'undefined') { %>
+    <nav class="bg-green-700 text-white shadow-lg">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex-shrink-0 flex items-center">
+            <i class="fas fa-cow text-2xl mr-2"></i>
+            <span class="text-xl font-semibold">Cow CCTV</span>
+          </div>
+          <div class="hidden md:block">
+            <div class="ml-10 flex items-baseline space-x-4">
+              <a href="/feeds/dashboard" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-green-600">Dashboard</a>
+            </div>
+          </div>
+          <div class="ml-4 flex items-center md:ml-6">
+            <div class="ml-3 relative">
+              <div class="flex items-center">
+                <span class="mr-2">Welcome, <%= user.name %></span>
+                <a href="/users/logout" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  <% } %>
+
+  <!-- Flash Messages -->
+  <% if(typeof errors != 'undefined' && errors.length > 0){ %>
+    <% errors.forEach(function(error){ %>
+      <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 m-4" role="alert">
+        <p><%= error.msg %></p>
+      </div>
+    <% }); %>
+  <% } %>
+
+  <% if(success_msg != ''){ %>
+    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 m-4" role="alert">
+      <p><%= success_msg %></p>
+    </div>
+  <% } %>
+
+  <% if(error_msg != ''){ %>
+    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 m-4" role="alert">
+      <p><%= error_msg %></p>
+    </div>
+  <% } %>
+
+  <% if(error != ''){ %>
+    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 m-4" role="alert">
+      <p><%= error %></p>
+    </div>
+  <% } %>
+
+  <main class="container mx-auto px-4 py-8">
+    <%- body %>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
