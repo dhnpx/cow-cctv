@@ -1,0 +1,289 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+      <i class="fas fa-user-shield text-green-600 mr-3"></i>
+      Admin Dashboard
+    </h1>
+    <p class="mt-2 text-sm text-gray-600">Manage users and monitor system status</p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <i class="fas fa-users text-3xl text-blue-500"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Total Users</dt>
+              <dd class="text-2xl font-semibold text-gray-900"><%= stats.totalUsers %></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <i class="fas fa-video text-3xl text-green-500"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Total Cameras</dt>
+              <dd class="text-2xl font-semibold text-gray-900"><%= stats.totalCameras %></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <i class="fas fa-chart-line text-3xl text-purple-500"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Active Sessions</dt>
+              <dd class="text-2xl font-semibold text-gray-900"><%= stats.activeSessions %></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <i class="fas fa-server text-3xl text-yellow-500"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">System Uptime</dt>
+              <dd class="text-2xl font-semibold text-gray-900"><%= Math.floor(stats.systemUptime / 3600) %>h</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h2 class="text-xl font-semibold text-gray-900">User Management</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% users.forEach(function(u) { %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= u.id %></td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0 h-10 w-10">
+                    <div class="h-10 w-10 rounded-full bg-green-500 flex items-center justify-center text-white font-semibold">
+                      <%= u.name.charAt(0).toUpperCase() %>
+                    </div>
+                  </div>
+                  <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900"><%= u.name %></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= u.email %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= new Date(u.createdAt).toLocaleDateString() %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="badge badge-success">
+                  <span class="status-indicator status-online"></span>
+                  Active
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <% if (u.id !== user.id) { %>
+                  <button 
+                    data-user-id="<%= u.id %>" 
+                    data-user-name="<%= u.name %>" 
+                    data-user-email="<%= u.email %>" 
+                    data-user-admin="<%= u.isAdmin %>"
+                    onclick="editUserData(this)" 
+                    class="text-green-600 hover:text-green-900 mr-3" 
+                    title="Edit User">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button 
+                    data-user-id="<%= u.id %>" 
+                    data-user-name="<%= u.name %>"
+                    onclick="resetPasswordData(this)" 
+                    class="text-blue-600 hover:text-blue-900 mr-3" 
+                    title="Reset Password">
+                    <i class="fas fa-key"></i>
+                  </button>
+                <% } else { %>
+                  <span class="text-gray-400 text-xs">Current User</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Activity Log -->
+  <div class="bg-white shadow rounded-lg overflow-hidden mt-8">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h2 class="text-xl font-semibold text-gray-900">Recent Activity (Last 30 Events)</h2>
+    </div>
+    <div class="p-6">
+      <div class="space-y-4 max-h-96 overflow-y-auto">
+        <% if (recentActivity && recentActivity.length > 0) { %>
+          <% recentActivity.forEach(function(activity) { %>
+            <div class="activity-item border-b pb-3">
+              <div class="flex items-center justify-between">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-medium text-gray-900"><%= activity.User ? activity.User.name : 'Unknown User' %></p>
+                    <span class="text-xs text-gray-500">•</span>
+                    <p class="text-sm text-gray-700"><%= activity.action %></p>
+                  </div>
+                  <p class="text-xs text-gray-500 mt-1">
+                    <i class="far fa-clock mr-1"></i>
+                    <%= new Date(activity.createdAt).toLocaleString() %>
+                    <% if (activity.ip) { %>
+                      <span class="ml-3"><i class="fas fa-network-wired mr-1"></i><%= activity.ip %></span>
+                    <% } %>
+                  </p>
+                  <% if (activity.details) { %>
+                    <p class="text-xs text-gray-400 mt-1"><%= activity.details %></p>
+                  <% } %>
+                </div>
+                <span class="badge badge-success">
+                  <i class="fas fa-check mr-1"></i>Success
+                </span>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p class="text-gray-500 text-center py-4">No recent activity</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editUserModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-bold text-gray-900">Edit User</h3>
+      <button onclick="closeUserModal()" class="text-gray-400 hover:text-gray-600">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form id="editUserForm" method="POST">
+      <input type="hidden" id="editUserId">
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Name</label>
+        <input type="text" id="editUserName" name="name" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+        <input type="email" id="editUserEmail" name="email" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+      </div>
+      <div class="mb-4">
+        <label class="flex items-center">
+          <input type="checkbox" id="editUserIsAdmin" name="isAdmin" value="true" class="mr-2">
+          <span class="text-sm font-medium text-gray-700">Administrator</span>
+        </label>
+      </div>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeUserModal()" class="flex-1 bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+          Cancel
+        </button>
+        <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+          Update
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div id="resetPasswordModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-bold text-gray-900">Reset Password</h3>
+      <button onclick="closePasswordModal()" class="text-gray-400 hover:text-gray-600">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form id="resetPasswordForm" method="POST">
+      <p class="text-sm text-gray-600 mb-4">Resetting password for: <strong id="resetUserName"></strong></p>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">New Password</label>
+        <input type="password" name="newPassword" required minlength="6" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+        <p class="text-xs text-gray-500 mt-1">Minimum 6 characters</p>
+      </div>
+      <div class="flex gap-3">
+        <button type="button" onclick="closePasswordModal()" class="flex-1 bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+          Cancel
+        </button>
+        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+          Reset
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function editUserData(button) {
+  const id = button.getAttribute('data-user-id');
+  const name = button.getAttribute('data-user-name');
+  const email = button.getAttribute('data-user-email');
+  const isAdmin = button.getAttribute('data-user-admin') === 'true';
+  
+  document.getElementById('editUserId').value = id;
+  document.getElementById('editUserName').value = name;
+  document.getElementById('editUserEmail').value = email;
+  document.getElementById('editUserIsAdmin').checked = isAdmin;
+  document.getElementById('editUserForm').action = '/admin/users/update/' + id;
+  document.getElementById('editUserModal').classList.remove('hidden');
+}
+
+function closeUserModal() {
+  document.getElementById('editUserModal').classList.add('hidden');
+}
+
+function resetPasswordData(button) {
+  const id = button.getAttribute('data-user-id');
+  const name = button.getAttribute('data-user-name');
+  
+  document.getElementById('resetUserName').textContent = name;
+  document.getElementById('resetPasswordForm').action = '/admin/users/reset-password/' + id;
+  document.getElementById('resetPasswordModal').classList.remove('hidden');
+}
+
+function closePasswordModal() {
+  document.getElementById('resetPasswordModal').classList.add('hidden');
+}
+</script>

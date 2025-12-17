@@ -4,6 +4,7 @@ const session = require('express-session');
 const passport = require('passport');
 const flash = require('connect-flash');
 const path = require('path');
+const expressLayouts = require('express-ejs-layouts');
 const { sequelize } = require('./config/database');
 const app = express();
 
@@ -28,7 +29,9 @@ require('./auth/passport')(passport);
 
 // EJS
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(expressLayouts);
 app.set('view engine', 'ejs');
+app.set('layout', 'layouts/main');
 
 // Bodyparser
 app.use(express.urlencoded({ extended: false }));
@@ -49,6 +52,35 @@ app.use(passport.session());
 // Connect flash
 app.use(flash());
 
+// Track active sessions
+const Session = require('./models/Session');
+app.use(async (req, res, next) => {
+  if (req.isAuthenticated && req.isAuthenticated()) {
+    try {
+      const [session, created] = await Session.findOrCreate({
+        where: { sessionId: req.sessionID },
+        defaults: {
+          userId: req.user.id,
+          sessionId: req.sessionID,
+          ip: req.ip || req.connection.remoteAddress,
+          userAgent: req.get('user-agent'),
+          lastActivity: new Date()
+        }
+      });
+      
+      if (!created) {
+        await session.update({ lastActivity: new Date() });
+      }
+      
+      // Pass sessionID to views
+      res.locals.sessionID = req.sessionID;
+    } catch (error) {
+      console.error('Session tracking error:', error);
+    }
+  }
+  next();
+});
+
 // Global variables
 app.use(function(req, res, next) {
   res.locals.success_msg = req.flash('success_msg');
@@ -61,6 +93,7 @@ app.use(function(req, res, next) {
 app.use('/', require('./routes/index'));
 app.use('/users', require('./routes/users'));
 app.use('/feeds', require('./routes/feeds'));
+app.use('/admin', require('./routes/admin'));
 
 const PORT = process.env.PORT || 3000;
 

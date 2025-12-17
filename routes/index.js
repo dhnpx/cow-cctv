@@ -5,6 +5,9 @@ const { ensureAuthenticated, forwardAuthenticated } = require('../middleware/aut
 // Welcome Page
 router.get('/', forwardAuthenticated, (req, res) => res.render('welcome'));
 
+// Icon Test Page
+router.get('/icon-test', (req, res) => res.render('icon-test'));
+
 // Dashboard
 router.get('/dashboard', ensureAuthenticated, (req, res) =>
   res.render('dashboard', {

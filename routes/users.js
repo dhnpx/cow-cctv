@@ -4,6 +4,8 @@ const bcrypt = require('bcryptjs');
 const passport = require('passport');
 const { forwardAuthenticated } = require('../middleware/auth');
 const User = require('../models/User');
+const ActivityLog = require('../models/ActivityLog');
+const UserStats = require('../models/UserStats');
 const { Op } = require('sequelize');
 
 // Login Page
@@ -75,10 +77,51 @@ router.post('/register', async (req, res) => {
 
 // Login
 router.post('/login', (req, res, next) => {
-  passport.authenticate('local', {
-    successRedirect: '/feeds/dashboard',
-    failureRedirect: '/users/login',
-    failureFlash: true
+  passport.authenticate('local', async (err, user, info) => {
+    if (err) {
+      return next(err);
+    }
+    if (!user) {
+      req.flash('error', info.message || 'Login failed');
+      return res.redirect('/users/login');
+    }
+    
+    req.logIn(user, async (err) => {
+      if (err) {
+        return next(err);
+      }
+      
+      try {
+        // Log the login activity
+        await ActivityLog.create({
+          userId: user.id,
+          action: 'Logged in',
+          ip: req.ip || req.connection.remoteAddress,
+          userAgent: req.get('user-agent')
+        });
+        
+        // Update user stats
+        const [stats, created] = await UserStats.findOrCreate({
+          where: { userId: user.id },
+          defaults: {
+            userId: user.id,
+            loginCount: 1,
+            lastLoginAt: new Date()
+          }
+        });
+        
+        if (!created) {
+          await stats.update({
+            loginCount: stats.loginCount + 1,
+            lastLoginAt: new Date()
+          });
+        }
+      } catch (error) {
+        console.error('Error logging activity:', error);
+      }
+      
+      return res.redirect('/feeds/dashboard');
+    });
   })(req, res, next);
 });
 

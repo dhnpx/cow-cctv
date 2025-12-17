@@ -1,32 +1,315 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="py-8">
-    <h1 class="text-2xl font-bold text-gray-900">CCTV Feeds</h1>
-    <p class="mt-1 text-sm text-gray-600">View and monitor your cattle in real-time</p>
-    
-    <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <% feeds.forEach(function(feed) { %>
-        <div class="bg-white overflow-hidden shadow rounded-lg flex flex-col h-full">
-          <div class="px-4 pt-4 pb-2">
-            <h3 class="text-lg font-medium text-gray-900"><%= feed.name %></h3>
-            <p class="text-sm text-gray-500"><%= feed.location %></p>
+  <div class="py-8 fade-in">
+    <!-- Header with controls -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+          <i class="fas fa-video text-green-600 mr-3"></i>
+          CCTV Feeds
+        </h1>
+        <p class="mt-2 text-sm text-gray-600">View and monitor your cattle in real-time</p>
+      </div>
+      
+      <div class="mt-4 md:mt-0 flex flex-wrap gap-3">
+        <!-- Search -->
+        <div class="relative">
+          <input 
+            type="text" 
+            id="searchInput"
+            placeholder="Search cameras..." 
+            class="search-input pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+          >
+          <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+        </div>
+        
+        <!-- View Toggle -->
+        <div class="flex border border-gray-300 rounded-lg overflow-hidden">
+          <button 
+            id="gridViewBtn"
+            class="px-4 py-2 bg-green-600 text-white hover:bg-green-700 transition"
+            onclick="setViewMode('grid')"
+          >
+            <i class="fas fa-th"></i>
+          </button>
+          <button 
+            id="listViewBtn"
+            class="px-4 py-2 bg-white text-gray-700 hover:bg-gray-100 transition"
+            onclick="setViewMode('list')"
+          >
+            <i class="fas fa-list"></i>
+          </button>
+        </div>
+        
+        <!-- Refresh -->
+        <button 
+          onclick="window.location.reload()"
+          class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+          title="Refresh feeds"
+        >
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <div class="stat-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm opacity-90">Total Cameras</p>
+            <p class="text-3xl font-bold mt-1"><%= feeds.length %></p>
           </div>
-          <div class="flex-grow p-4 pt-0">
-            <div class="bg-gray-100 rounded-md overflow-hidden h-48 flex items-center justify-center">
-              <img 
-                src="<%= feed.url %>" 
-                alt="<%= feed.name %> feed"
-                class="max-h-full max-w-full object-contain"
-                loading="lazy"
-              >
+          <i class="fas fa-camera text-4xl opacity-50"></i>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm opacity-90">Online</p>
+            <p class="text-3xl font-bold mt-1"><%= feeds.length %></p>
+          </div>
+          <i class="fas fa-check-circle text-4xl opacity-50"></i>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm opacity-90">Offline</p>
+            <p class="text-3xl font-bold mt-1">0</p>
+          </div>
+          <i class="fas fa-exclamation-circle text-4xl opacity-50"></i>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm opacity-90">Locations</p>
+            <p class="text-3xl font-bold mt-1"><%= new Set(feeds.map(f => f.location)).size %></p>
+          </div>
+          <i class="fas fa-map-marker-alt text-4xl opacity-50"></i>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Feed Cards -->
+    <div id="feedsContainer" class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 view-grid">
+      <% if (user.isAdmin) { %>
+        <!-- Add Camera Card (Admin Only) -->
+        <div class="feed-card bg-gradient-to-br from-green-50 to-blue-50 overflow-hidden shadow-lg rounded-lg flex flex-col h-full border-2 border-dashed border-green-300 hover:border-green-500 transition-all duration-300">
+          <div class="flex-grow flex flex-col items-center justify-center p-8 cursor-pointer" onclick="document.getElementById('addCameraModal').classList.remove('hidden')">
+            <i class="fas fa-plus-circle text-6xl text-green-500 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Add New Camera</h3>
+            <p class="text-sm text-gray-600 text-center">Click to add a new camera feed</p>
+          </div>
+        </div>
+      <% } %>
+      
+      <% feeds.forEach(function(feed) { %>
+        <div class="feed-card bg-white overflow-hidden shadow-lg rounded-lg flex flex-col h-full hover:shadow-2xl transition-all duration-300 <%= !feed.isActive ? 'opacity-60' : '' %>" data-name="<%= feed.name.toLowerCase() %>" data-location="<%= feed.location.toLowerCase() %>">
+          <div class="px-4 pt-5 pb-2">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xl font-semibold text-gray-900"><%= feed.name %></h3>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= feed.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+                <span class="status-indicator <%= feed.isActive ? 'status-online' : 'status-offline' %> mr-1"></span>
+                <%= feed.isActive ? 'LIVE' : 'OFFLINE' %>
+              </span>
+            </div>
+            <p class="text-sm text-gray-600 flex items-center font-medium">
+              <i class="fas fa-map-marker-alt mr-2 text-green-600"></i>
+              <%= feed.location %>
+            </p>
+          </div>
+          <div class="flex-grow p-4 pt-2">
+            <div class="camera-thumbnail bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg overflow-hidden h-48 flex items-center justify-center shadow-inner">
+              <% if (feed.isActive) { %>
+                <img 
+                  src="<%= feed.url %>" 
+                  alt="<%= feed.name %> feed"
+                  class="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300"
+                  loading="lazy"
+                  onerror="this.onerror=null; this.src='/images/no-signal.png'; this.parentElement.innerHTML='<div class=\'text-gray-400 text-center\'><i class=\'fas fa-video-slash text-4xl mb-2\'></i><p>No Signal</p></div>';"
+                >
+              <% } else { %>
+                <div class="text-gray-400 text-center">
+                  <i class="fas fa-video-slash text-4xl mb-2"></i>
+                  <p>Camera Disabled</p>
+                </div>
+              <% } %>
             </div>
           </div>
-          <div class="px-4 py-3 bg-gray-50 text-right">
-            <a href="/feeds/view/<%= feed.id %>" class="inline-flex items-center text-green-600 hover:text-green-500 text-sm font-medium">
-              View full screen <span class="ml-1">→</span>
-            </a>
+          <div class="px-4 py-4 bg-gradient-to-r from-green-50 to-blue-50 border-t border-gray-200">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs text-gray-600 flex items-center">
+                <i class="far fa-clock mr-1.5 text-green-600"></i>
+                Updated: <%= new Date().toLocaleTimeString() %>
+              </span>
+              <a href="/feeds/view/<%= feed.id %>" class="inline-flex items-center text-green-600 hover:text-green-800 text-sm font-semibold transition-colors">
+                View <i class="fas fa-arrow-right ml-1.5"></i>
+              </a>
+            </div>
+            <% if (user.isAdmin) { %>
+              <div class="flex gap-2 mt-3">
+                <button onclick="editCamera(<%= feed.id %>, '<%= feed.name %>', '<%= feed.location %>')" class="flex-1 px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition">
+                  <i class="fas fa-edit mr-1"></i> Edit
+                </button>
+                <form action="/feeds/toggle/<%= feed.id %>" method="POST" class="flex-1">
+                  <button type="submit" class="w-full px-3 py-1.5 <%= feed.isActive ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-green-600 hover:bg-green-700' %> text-white text-xs rounded transition">
+                    <i class="fas <%= feed.isActive ? 'fa-pause' : 'fa-play' %> mr-1"></i> <%= feed.isActive ? 'Disable' : 'Enable' %>
+                  </button>
+                </form>
+                <form action="/feeds/delete/<%= feed.id %>" method="POST" class="flex-none" onsubmit="return confirm('Are you sure you want to delete this camera?')">
+                  <button type="submit" class="px-3 py-1.5 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            <% } %>
           </div>
         </div>
       <% }); %>
     </div>
+
+    <!-- No results message -->
+    <div id="noResults" class="hidden text-center py-12">
+      <i class="fas fa-search text-gray-400 text-5xl mb-4"></i>
+      <p class="text-gray-500 text-lg">No cameras found matching your search.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function(e) {
+  const searchTerm = e.target.value.toLowerCase();
+  const cards = document.querySelectorAll('.feed-card');
+  let visibleCount = 0;
+  
+  cards.forEach(card => {
+    const name = card.getAttribute('data-name');
+    const location = card.getAttribute('data-location');
+    
+    if (name.includes(searchTerm) || location.includes(searchTerm)) {
+      card.style.display = '';
+      visibleCount++;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+  
+  document.getElementById('noResults').classList.toggle('hidden', visibleCount > 0);
+});
+
+// View mode toggle
+function setViewMode(mode) {
+  const container = document.getElementById('feedsContainer');
+  const gridBtn = document.getElementById('gridViewBtn');
+  const listBtn = document.getElementById('listViewBtn');
+  
+  if (mode === 'grid') {
+    container.classList.remove('view-list');
+    container.classList.add('view-grid', 'grid', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3');
+    gridBtn.classList.add('bg-green-600', 'text-white');
+    gridBtn.classList.remove('bg-white', 'text-gray-700');
+    listBtn.classList.add('bg-white', 'text-gray-700');
+    listBtn.classList.remove('bg-green-600', 'text-white');
+  } else {
+    container.classList.add('view-list');
+    container.classList.remove('view-grid', 'sm:grid-cols-2', 'lg:grid-cols-3');
+    container.classList.add('grid', 'grid-cols-1');
+    listBtn.classList.add('bg-green-600', 'text-white');
+    listBtn.classList.remove('bg-white', 'text-gray-700');
+    gridBtn.classList.add('bg-white', 'text-gray-700');
+    gridBtn.classList.remove('bg-green-600', 'text-white');
+  }
+  
+  localStorage.setItem('viewMode', mode);
+}
+
+// Load saved view mode
+window.addEventListener('DOMContentLoaded', function() {
+  const savedMode = localStorage.getItem('viewMode') || 'grid';
+  setViewMode(savedMode);
+});
+
+// Camera management functions
+function editCamera(id, name, location) {
+  document.getElementById('editCameraId').value = id;
+  document.getElementById('editCameraName').value = name;
+  document.getElementById('editCameraLocation').value = location;
+  document.getElementById('editCameraForm').action = '/feeds/update/' + id;
+  document.getElementById('editCameraModal').classList.remove('hidden');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add('hidden');
+}
+</script>
+
+<!-- Add Camera Modal -->
+<div id="addCameraModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-bold text-gray-900">Add New Camera</h3>
+      <button onclick="closeModal('addCameraModal')" class="text-gray-400 hover:text-gray-600">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form action="/feeds/add" method="POST" enctype="multipart/form-data">
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Camera Name</label>
+        <input type="text" name="name" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Location</label>
+        <input type="text" name="location" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Upload GIF</label>
+        <input type="file" name="gifFile" accept=".gif" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+        <p class="text-xs text-gray-500 mt-1">Optional - Leave empty to use default image</p>
+      </div>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeModal('addCameraModal')" class="flex-1 bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+          Cancel
+        </button>
+        <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+          Add Camera
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Camera Modal -->
+<div id="editCameraModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-bold text-gray-900">Edit Camera</h3>
+      <button onclick="closeModal('editCameraModal')" class="text-gray-400 hover:text-gray-600">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form id="editCameraForm" method="POST">
+      <input type="hidden" id="editCameraId" name="id">
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Camera Name</label>
+        <input type="text" id="editCameraName" name="name" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Location</label>
+        <input type="text" id="editCameraLocation" name="location" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+      </div>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeModal('editCameraModal')" class="flex-1 bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+          Cancel
+        </button>
+        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+          Update
+        </button>
+      </div>
+    </form>
   </div>
 </div>
