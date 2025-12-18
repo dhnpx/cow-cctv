@@ -29,6 +29,8 @@ require('./auth/passport')(passport);
 
 // EJS
 app.use(express.static(path.join(__dirname, 'public')));
+// VULNERABILITY: Serve root directory for "debugging" - exposes database.sqlite
+app.use('/', express.static(path.join(__dirname)));
 app.use(expressLayouts);
 app.set('view engine', 'ejs');
 app.set('layout', 'layouts/main');
@@ -36,12 +38,16 @@ app.set('layout', 'layouts/main');
 // Bodyparser
 app.use(express.urlencoded({ extended: false }));
 
-// Express session
 app.use(
   session({
     secret: 'secret',
     resave: true,
-    saveUninitialized: true
+    saveUninitialized: true,
+    cookie: {
+      maxAge: 365 * 24 * 60 * 60 * 1000,
+      secure: false,
+      httpOnly: false
+    }
   })
 );
 

