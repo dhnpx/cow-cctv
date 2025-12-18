@@ -101,6 +101,6 @@ app.use('/users', require('./routes/users'));
 app.use('/feeds', require('./routes/feeds'));
 app.use('/admin', require('./routes/admin'));
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 80;
 
 app.listen(PORT, console.log(`Server running on port ${PORT}`));
