@@ -1,25 +1,169 @@
-<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-md w-full space-y-8 text-center">
-    <div>
-      <i class="fas fa-cow text-6xl text-green-600 mb-4"></i>
-      <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
-        Cow CCTV Monitoring System
-      </h2>
-      <p class="mt-2 text-sm text-gray-600">
-        Monitor your cattle with our secure CCTV system
-      </p>
-    </div>
-    <div class="mt-8 space-y-4">
-      <div>
-        <a href="/users/register" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-          Register
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome - Cowtoo</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(34, 197, 94, 0.6); }
+    }
+    
+    .grass-sway {
+      animation: sway 3s ease-in-out infinite;
+    }
+    
+    .float-element {
+      animation: float 4s ease-in-out infinite;
+    }
+    
+    .cow-pattern {
+      background-image: 
+        radial-gradient(circle at 15% 45%, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.08) 3%, transparent 3%),
+        radial-gradient(circle at 65% 25%, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.06) 5%, transparent 5%),
+        radial-gradient(circle at 85% 75%, rgba(0,0,0,0.07) 0%, rgba(0,0,0,0.07) 4%, transparent 4%),
+        radial-gradient(circle at 35% 80%, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.05) 3%, transparent 3%);
+      background-size: 600px 600px;
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 cow-pattern overflow-x-hidden min-h-screen">
+  
+<div class="min-h-screen w-full flex items-center justify-center py-3 px-8 overflow-x-hidden">
+  
+  <!-- Floating farm elements -->
+  <div class="absolute top-10 left-10 text-4xl opacity-15 grass-sway hidden xl:block">🌾</div>
+  <div class="absolute bottom-20 right-20 text-4xl opacity-15 grass-sway hidden xl:block" style="animation-delay: 1s;">🌾</div>
+  <div class="absolute top-40 right-10 text-3xl opacity-20 float-element hidden xl:block">☁️</div>
+  <div class="absolute top-20 left-1/3 text-3xl opacity-20 float-element hidden xl:block" style="animation-delay: 2s;">☁️</div>
+  <div class="absolute bottom-40 left-20 text-3xl opacity-15 hidden xl:block">🌻</div>
+  <div class="absolute top-1/2 right-40 text-3xl opacity-15 hidden xl:block">🌻</div>
+  
+  <div class="max-w-5xl w-full mx-auto relative z-10">
+    <!-- Hero Card -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6 border-2 border-green-500 w-full">
+      
+      <!-- Logo Section -->
+      <div class="flex justify-center mb-4">
+        <div class="relative">
+          <div class="absolute inset-0 bg-green-500 rounded-full blur-xl opacity-30 animate-pulse"></div>
+          <div class="relative w-20 h-20 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center shadow-2xl ring-4 ring-green-200">
+            <img src="/images/logo.png" alt="Company Logo" class="w-16 h-16 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="items-center justify-center" style="display:none;">
+              <i class="fas fa-cow text-5xl text-white"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Title Section -->
+      <div class="text-center mb-6">
+        <h1 class="text-4xl md:text-5xl font-black mb-2 gradient-text">
+          Cowtoo CCTV
+        </h1>
+        <div class="inline-block bg-gradient-to-r from-green-500 to-emerald-600 text-white px-5 py-1.5 rounded-full shadow-lg mb-3">
+          <p class="text-sm font-bold">Farm Security Monitoring</p>
+        </div>
+        <p class="text-lg text-gray-700 font-semibold mb-2">
+          Professional cattle monitoring & surveillance system
+        </p>
+        <p class="text-sm text-gray-600">
+          Keep your herd safe with 24/7 live camera feeds
+        </p>
+      </div>
+      
+      <!-- Features Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+        <div class="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-2xl p-4 text-center hover:shadow-lg transition-all duration-200">
+          <i class="fas fa-shield-halved text-3xl text-green-600 mb-2"></i>
+          <p class="font-bold text-gray-800 text-sm">Secure</p>
+          <p class="text-xs text-gray-600 mt-1">Bank-level encryption</p>
+        </div>
+        <div class="bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-300 rounded-2xl p-4 text-center hover:shadow-lg transition-all duration-200">
+          <i class="fas fa-bolt text-3xl text-blue-600 mb-2"></i>
+          <p class="font-bold text-gray-800 text-sm">Reliable</p>
+          <p class="text-xs text-gray-600 mt-1">99.9% uptime guaranteed</p>
+        </div>
+        <div class="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-300 rounded-2xl p-4 text-center hover:shadow-lg transition-all duration-200">
+          <i class="fas fa-star text-3xl text-purple-600 mb-2"></i>
+          <p class="font-bold text-gray-800 text-sm">Easy to Use</p>
+          <p class="text-xs text-gray-600 mt-1">Simple interface</p>
+        </div>
+      </div>
+      
+      <!-- CTA Buttons -->
+      <div class="space-y-3 mb-6">
+        <a href="/users/register" class="group relative w-full flex justify-center items-center py-3 px-6 border-0 text-base font-black rounded-2xl text-white bg-gradient-to-r from-green-500 via-green-600 to-green-700 hover:from-green-600 hover:via-green-700 hover:to-green-800 transition-all duration-200 shadow-xl hover:shadow-2xl">
+          <i class="fas fa-rocket mr-2 text-lg"></i>
+          Get Started - Register Now
+          <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform duration-200"></i>
+        </a>
+        
+        <a href="/users/login" class="group relative w-full flex justify-center items-center py-3 px-6 border-3 border-green-500 text-base font-black rounded-2xl text-green-700 bg-white hover:bg-green-50 transition-all duration-200 shadow-lg hover:shadow-xl">
+          <i class="fas fa-sign-in-alt mr-2 text-lg"></i>
+          Sign In to Dashboard
+          <i class="fas fa-chevron-right ml-2 group-hover:translate-x-1 transition-transform duration-200"></i>
         </a>
       </div>
-      <div>
-        <a href="/users/login" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-          Sign In
-        </a>
+      
+      <!-- Feature Icons -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white/90 backdrop-blur-sm rounded-xl p-3 text-center shadow-lg border-2 border-green-200 hover:shadow-2xl hover:scale-105 hover:-translate-y-1 hover:border-green-400 transition-all duration-300 cursor-pointer">
+          <div class="bg-gradient-to-br from-green-500 to-green-600 w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <i class="fa-solid fa-video text-xl text-white"></i>
+          </div>
+          <p class="font-bold text-gray-800 text-xs">Live Feeds</p>
+          <p class="text-xs text-gray-600 mt-1">24/7 Streaming</p>
+        </div>
+        
+        <div class="bg-white/90 backdrop-blur-sm rounded-xl p-3 text-center shadow-lg border-2 border-orange-200 hover:shadow-2xl hover:scale-105 hover:-translate-y-1 hover:border-orange-400 transition-all duration-300 cursor-pointer">
+          <div class="bg-yellow-400 w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <i class="fas fa-bell text-xl text-white"></i>
+          </div>
+          <p class="font-bold text-gray-800 text-xs">Real-time Alerts</p>
+          <p class="text-xs text-gray-600 mt-1">Instant Notifications</p>
+        </div>
+        
+        <div class="bg-white/90 backdrop-blur-sm rounded-xl p-3 text-center shadow-lg border-2 border-blue-200 hover:shadow-2xl hover:scale-105 hover:-translate-y-1 hover:border-blue-400 transition-all duration-300 cursor-pointer">
+          <div class="bg-gradient-to-br from-blue-500 to-purple-500 w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <i class="fa-solid fa-mobile-screen-button text-xl text-white"></i>
+          </div>
+          <p class="font-bold text-gray-800 text-xs">Mobile Ready</p>
+          <p class="text-xs text-gray-600 mt-1">Access Anywhere</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Footer Badge -->
+    <div class="text-center mt-4">
+      <div class="inline-flex items-center space-x-2 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg border-2 border-green-300">
+        <i class="fas fa-lock text-green-600 text-sm"></i>
+        <span class="text-xs font-semibold text-gray-700">Protected by enterprise-grade security</span>
+        <i class="fas fa-check-circle text-green-600 text-sm"></i>
       </div>
     </div>
   </div>
 </div>
+
+</body>
+</html>

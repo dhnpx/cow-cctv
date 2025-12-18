@@ -11,5 +11,12 @@ module.exports = {
       return next();
     }
     res.redirect('/feeds/dashboard');   
+  },
+  ensureAdmin: function(req, res, next) {
+    if (req.isAuthenticated() && req.user && req.user.isAdmin) {
+      return next();
+    }
+    req.flash('error_msg', 'Access denied. Admin privileges required.');
+    res.redirect('/feeds/dashboard');
   }
 };

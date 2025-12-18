@@ -3,32 +3,130 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cow CCTV - <%= title %></title>
+  <title>Cowtoo CCTV - <%= typeof title != 'undefined' ? title : 'Monitor' %></title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Cow-themed colors */
+    :root {
+      --cow-primary: #8B4513;
+      --cow-secondary: #D2691E;
+      --grass-green: #7CB342;
+      --barn-red: #B71C1C;
+    }
+    
+    /* Cow spot pattern background */
+    .cow-spots {
+      background-color: #f5f5f5;
+      background-image: 
+        radial-gradient(circle at 20% 50%, #000 0%, #000 5%, transparent 5%),
+        radial-gradient(circle at 60% 20%, #000 0%, #000 8%, transparent 8%),
+        radial-gradient(circle at 80% 80%, #000 0%, #000 6%, transparent 6%),
+        radial-gradient(circle at 40% 70%, #000 0%, #000 4%, transparent 4%);
+      background-size: 400px 400px;
+      background-repeat: repeat;
+      opacity: 0.05;
+    }
+    
+    /* Farm fence pattern */
+    .fence-pattern {
+      background: linear-gradient(90deg, #8B4513 2px, transparent 2px),
+                  linear-gradient(#8B4513 2px, transparent 2px);
+      background-size: 40px 40px;
+      opacity: 0.1;
+    }
+    
+    /* Grass animation */
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    
+    .grass-sway {
+      animation: sway 3s ease-in-out infinite;
+    }
+    
+    /* Moo animation */
+    @keyframes moo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    .cow-icon:hover {
+      animation: moo 0.5s ease-in-out;
+    }
+  </style>
 </head>
-<body class="bg-gray-100">
+<body class="bg-gradient-to-b from-blue-50 to-green-50 relative">
+  <div class="cow-spots absolute inset-0 pointer-events-none"></div>
   <% if (typeof user != 'undefined') { %>
-    <nav class="bg-green-700 text-white shadow-lg">
-      <div class="max-w-6xl mx-auto px-4">
-        <div class="flex justify-between items-center h-16">
-          <div class="flex-shrink-0 flex items-center">
-            <i class="fas fa-cow text-2xl mr-2"></i>
-            <span class="text-xl font-semibold">Cow CCTV</span>
-          </div>
-          <div class="hidden md:block">
-            <div class="ml-10 flex items-baseline space-x-4">
-              <a href="/feeds/dashboard" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-green-600">Dashboard</a>
+    <nav class="bg-gradient-to-r from-green-800 via-green-700 to-green-800 text-white shadow-2xl border-b-4 border-yellow-500 relative z-10">
+      <div class="fence-pattern absolute inset-0 pointer-events-none"></div>
+      <div class="max-w-7xl mx-auto px-4 relative">
+        <div class="flex justify-between items-center h-20">
+          <div class="flex items-center">
+            <div class="flex-shrink-0 flex items-center space-x-3">
+              <!-- LOGO PLACEHOLDER - Replace /images/logo.png with your company logo -->
+              <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg">
+                <img src="/images/logo.png" alt="Company Logo" class="w-10 h-10 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <i class="fas fa-cow text-3xl text-green-700 cow-icon" style="display:none;"></i>
+              </div>
+              <div>
+                <span class="text-2xl font-bold tracking-tight">Cowtoo CCTV</span>
+                <p class="text-xs text-green-200">Farm Security Monitoring</p>
+              </div>
             </div>
-          </div>
-          <div class="ml-4 flex items-center md:ml-6">
-            <div class="ml-3 relative">
-              <div class="flex items-center">
-                <span class="mr-2">Welcome, <%= user.name %></span>
-                <a href="/users/logout" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Logout</a>
+            <div class="hidden md:block ml-10">
+              <div class="flex items-baseline space-x-4">
+                <a href="/feeds/dashboard" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-green-600 transition">
+                  <i class="fas fa-th-large mr-1"></i> Dashboard
+                </a>
+                <a href="/admin/profile" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-green-600 transition">
+                  <i class="fas fa-user mr-1"></i> Profile
+                </a>
+                <% if (user.isAdmin) { %>
+                <a href="/admin/dashboard" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-green-600 transition">
+                  <i class="fas fa-user-shield mr-1"></i> Admin
+                </a>
+                <% } %>
               </div>
             </div>
           </div>
+          <div class="flex items-center space-x-4">
+            <div class="hidden md:flex items-center space-x-3">
+              <span class="text-sm">
+                <i class="fas fa-user-circle mr-1"></i>
+                <%= user.name %>
+              </span>
+              <a href="/users/logout" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition">
+                <i class="fas fa-sign-out-alt mr-1"></i> Logout
+              </a>
+            </div>
+            <!-- Mobile menu button -->
+            <button id="mobileMenuBtn" class="md:hidden inline-flex items-center justify-center p-2 rounded-md hover:bg-green-600 transition">
+              <i class="fas fa-bars"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Mobile menu -->
+      <div id="mobileMenu" class="hidden md:hidden border-t border-green-600">
+        <div class="px-2 pt-2 pb-3 space-y-1">
+          <a href="/feeds/dashboard" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-green-600 transition">
+            <i class="fas fa-th-large mr-2"></i> Dashboard
+          </a>
+          <a href="/admin/profile" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-green-600 transition">
+            <i class="fas fa-user mr-2"></i> Profile
+          </a>
+          <% if (user.isAdmin) { %>
+          <a href="/admin/dashboard" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-green-600 transition">
+            <i class="fas fa-user-shield mr-2"></i> Admin
+          </a>
+          <% } %>
+          <a href="/users/logout" class="block px-3 py-2 rounded-md text-base font-medium bg-red-500 hover:bg-red-600 transition">
+            <i class="fas fa-sign-out-alt mr-2"></i> Logout
+          </a>
         </div>
       </div>
     </nav>
@@ -67,5 +165,15 @@
 
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
   <script src="/js/main.js"></script>
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenuBtn) {
+      mobileMenuBtn.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+  </script>
 </body>
 </html>
